@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة الكتالوج - شركة فنون للمحجبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1b4d3e;
+      --primary-light: #266955;
+      --accent: #c59b27;
+      --sale: #dc2626;
+      --bg: #f4f6f5;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* شاشة تسجيل الدخول */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #163d31 0%, #245c4b 100%);
+    }
+
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    .login-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .login-card h2 {
+      margin: 0 0 4px;
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    .login-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+
+    .password-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .password-wrap input {
+      margin-bottom: 0;
+      padding-left: 44px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px 6px;
+      color: #4b5563;
+    }
+
+    .login-error-msg {
+      display: none;
+      color: #dc2626;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* لوحة التحكم */
+    .dashboard { display: none; }
+
+    header {
+      background: #ffffff;
+      padding: 14px 22px;
+      border-bottom: 2px solid rgba(197, 155, 39, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title img {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-add { background: #10b981; color: #fff; }
+    .btn-preview { background: var(--primary); color: #fff; }
+    .btn-logout { background: #ef4444; color: #fff; }
+
+    .toolbar {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar input, .toolbar select {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .toolbar input { flex: 1; min-width: 220px; }
+
+    .stats-pill {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto 40px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-img {
+      height: 270px;
+      background: #f1f5f9;
+      position: relative;
+    }
+
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-cat {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-sale {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--sale);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-body h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .card-price { font-weight: 700; color: var(--accent); font-size: 1.08rem; margin-bottom: 6px; }
+    .card-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+
+    .card-actions { display: flex; gap: 8px; }
+    .btn-edit { flex: 1; background: #2563eb; color: #fff; justify-content: center; }
+    .btn-del { flex: 1; background: #dc2626; color: #fff; justify-content: center; }
+
+    /* النافذة المنبثقة للإضافة والتعديل */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 14px;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 22px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-content h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 10px; }
+    .modal-content label { display: block; font-size: 0.84rem; font-weight: 700; margin-top: 8px; color: #374151; }
+    .modal-content input, .modal-content select, .modal-content textarea {
+      width: 100%;
+      padding: 9px 11px;
+      margin: 4px 0 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .gov-checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      margin: 6px 0 10px;
+    }
+
+    .gov-check-item { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .gov-check-item input { width: auto; margin: 0; }
+
+    .sale-check-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin: 8px 0;
+      font-weight: 700;
+      color: #b91c1c;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .sale-check-box input { width: auto; margin: 0; }
+
+    .preset-colors { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .preset-btn.active { border-color: var(--primary); background: #d1fae5; font-weight: 700; }
+    .color-dot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); display: inline-block; }
+
+    .btn-full { width: 100%; justify-content: center; padding: 11px; margin-top: 8px; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <img src="./WhatsApp%20Image%202026-11-10%20at%201.23.30%20AM.jpeg" alt="شعار شركة فنون للمحجبات" />
+    <h2>لوحة إدارة الكتالوج</h2>
+    <p>شركة فنون للمحجبات — دخول الإدارة المخوّلة</p>
+
+    <input type="email" id="adminEmailInput" placeholder="البريد الإلكتروني للإدارة" />
+    <div class="password-wrap">
+      <input type="password" id="adminPassInput" placeholder="كلمة المرور" />
+      <button type="button" class="toggle-pass-btn" id="togglePassBtn" onclick="togglePasswordVisibility()">👁️</button>
+    </div>
+
+    <div class="login-error-msg" id="loginErrorMsg"></div>
+    <button type="button" class="btn btn-preview btn-full" id="loginBtn">تسجيل الدخول</button>
+  </div>
+</div>
+
+<div class="dashboard" id="dashboardScreen">
+  <header>
+    <div class="header-title">
+      <img src="./WhatsApp%20Image%202026-11-10%20at%201.23.30%20AM.jpeg" alt="شعار الشركة" />
+      <h1>لوحة إدارة موديلات شركة فنون للمحجبات</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-add" onclick="openAddModal()">+ إضافة موديل جديد</button>
+      <a class="btn btn-preview" href="./index.html" target="_blank">معاينة صفحة الزبائن ↗</a>
+      <button type="button" class="btn btn-logout" id="logoutBtn">تسجيل خروج</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="text" id="adminSearch" placeholder="ابحثي باسم الموديل أو القسم..." oninput="renderAdminGrid()" />
+    <select id="adminCatFilter" onchange="renderAdminGrid()">
+      <option value="الكل">كل الأقسام</option>
+    </select>
+    <div class="stats-pill" id="productsCountPill">عدد الموديلات: 0</div>
+  </div>
+
+  <div class="grid" id="adminGrid"></div>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="modal-content">
+    <h3 id="modalTitle">إضافة موديل جديد</h3>
+    <input type="hidden" id="editProductId" />
+
+    <label>اسم الموديل</label>
+    <input type="text" id="pName" placeholder="مثال: طقم خديجة" />
+
+    <div class="form-row-2">
+      <div>
+        <label>السعر الحالي</label>
+        <input type="text" id="pPrice" placeholder="مثال: 35$" />
+      </div>
+      <div>
+        <label>السعر قبل التخفيض (اختياري)</label>
+        <input type="text" id="pOldPrice" placeholder="مثال: 45$" />
+      </div>
+    </div>
+
+    <label>القسم</label>
+    <select id="pCat"></select>
+
+    <label class="sale-check-box">
+      <input type="checkbox" id="pIsSale" />
+      <span>إظهار ضمن قسم "التخفيضات والعروض"</span>
+    </label>
+
+    <label>شارة العرض (اختياري)</label>
+    <input type="text" id="pSaleLabel" placeholder="مثال: تخفيض خاص أو كمية محدودة" />
+
+    <label>تفاصيل القماش والخامة</label>
+    <textarea id="pDetails" rows="2" placeholder="مثال: قماش كريب ملكي فاخر، مبطن بالكامل..."></textarea>
+
+    <label>المحافظات والفروع المتوفر فيها هذا الموديل</label>
+    <div style="margin:4px 0">
+      <button type="button" class="preset-btn" onclick="toggleAllGovs(true)">تحديد الكل</button>
+      <button type="button" class="preset-btn" onclick="toggleAllGovs(false)">إلغاء التحديد</button>
+    </div>
+    <div class="gov-checkbox-grid" id="adminGovCheckboxes"></div>
+
+    <label>المقاسات (مفصولة بفاصلة)</label>
+    <input type="text" id="pSizes" placeholder="مثال: ستاندر أو S, M, L, XL" />
+
+    <label>الألوان (اضغطي لتحديدها أو اكتبيها مفصولة بفاصلة)</label>
+    <div class="preset-colors" id="presetColorsBox"></div>
+    <input type="text" id="pColors" placeholder="مثال: أسود، بيج، أزرق شامي" oninput="syncPresetButtons()" />
+
+    <label>رابط صورة الموديل المباشر (من Postimages)</label>
+    <input type="url" id="pImg" placeholder="https://i.postimg.cc/..." />
+
+    <button type="button" class="btn btn-add btn-full" id="saveProductBtn">حفظ ونشر في الكتالوج</button>
+    <button type="button" class="btn btn-full" style="background:#6b7280; color:#fff;" onclick="closeAdminModal()">إلغاء</button>
+  </div>
+</div>
+
+<script>
+  window.togglePasswordVisibility = function() {
+    const passInput = document.getElementById('adminPassInput');
+    const toggleBtn = document.getElementById('togglePassBtn');
+    if (passInput.type === 'password') {
+      passInput.type = 'text';
+      toggleBtn.textContent = '🙈';
+    } else {
+      passInput.type = 'password';
+      toggleBtn.textContent = '👁️';
+    }
+  };
+
+  window.closeAdminModal = function() {
+    document.getElementById('adminModal').style.display = 'none';
+  };
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD1EhtUpOgofk3zeIlr29fz5ePLKYRe7eo",
+    authDomain: "funoon-catalog-v2.firebaseapp.com",
+    projectId: "funoon-catalog-v2",
+    storageBucket: "funoon-catalog-v2.firebasestorage.app",
+    messagingSenderId: "624424806483",
+    appId: "1:624424806483:web:2d04152d02a65bf9ba7ea6",
+    measurementId: "G-356ZCKRCEH"
+  };
+
+  const CATEGORIES = ["خمارات", "صداري", "أطقم", "مشالح", "عبايات", "فساتين", "كابات", "مانطو", "أغطية صلاة"];
+  const REGIONS_AND_GOVERNORATES = [
+    "لبنان", "حلب", "إدلب", "دمشق", "ريف دمشق", "حمص", "حماة",
+    "اللاذقية", "طرطوس", "درعا", "السويداء", "القنيطرة", "دير الزور", "الرقة", "الحسكة"
+  ];
+  const COLOR_MAP = {
+    "أسود": "#111111", "بيج": "#e5d3b3", "أبيض": "#ffffff", "سكري": "#f5f0e1",
+    "أخضر": "#1f7a4c", "أحمر": "#dc2626", "قرميدي": "#b4532a", "زهري": "#f472b6",
+    "أزرق شامي": "#1d4ed8", "أزرق فاتح": "#7dd3fc", "بني": "#6b4423", "أصفر": "#facc15", "فضي": "#cbd5e1"
+  };
+  const AVAILABLE_COLORS = Object.keys(COLOR_MAP);
+
+  document.getElementById("pCat").innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("adminCatFilter").innerHTML += CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("adminGovCheckboxes").innerHTML = REGIONS_AND_GOVERNORATES.map(g => `
+    <label class="gov-check-item"><input type="checkbox" name="adminGov" value="${g}" /><span>${g === "لبنان" ? "لبنان (فروعنا)" : g}</span></label>
+  `).join("");
+  document.getElementById("presetColorsBox").innerHTML = AVAILABLE_COLORS.map(name => `
+    <button type="button" class="preset-btn" data-color="${name}" onclick="togglePresetColor('${name}')">
+      <span class="color-dot" style="background:${COLOR_MAP[name]}"></span><span>${name}</span>
+    </button>
+  `).join("");
+
+  window.toggleAllGovs = (checked) => document.querySelectorAll('input[name="adminGov"]').forEach(cb => cb.checked = checked);
+  window.togglePresetColor = (colorName) => {
+    const input = document.getElementById("pColors");
+    const list = input.value.split(/[,،]/).map(c => c.trim()).filter(Boolean);
+    const idx = list.indexOf(colorName);
+    if (idx > -1) list.splice(idx, 1); else list.push(colorName);
+    input.value = list.join("، ");
+    syncPresetButtons();
+  };
+  window.syncPresetButtons = () => {
+    const list = document.getElementById("pColors").value.split(/[,،]/).map(c => c.trim()).filter(Boolean);
+    document.querySelectorAll("#presetColorsBox .preset-btn").forEach(btn => {
+      btn.classList.toggle("active", list.includes(btn.getAttribute("data-color")));
+    });
+  };
+
+  function normalizeImageUrl(url) {
+    const clean = (url || "").trim();
+    const m = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+    return (m && m[1]) ? `https://lh3.googleusercontent.com/d/${m[1]}` : clean;
+  }
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let allProducts = [];
+
+  onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snapshot) => {
+    allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAdminGrid();
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    document.getElementById("loginScreen").style.display = user ? "none" : "flex";
+    document.getElementById("dashboardScreen").style.display = user ? "block" : "none";
+  });
+
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("adminEmailInput").value.trim();
+    const passInput = document.getElementById("adminPassInput");
+    const errBox = document.getElementById("loginErrorMsg");
+    try {
+      await signInWithEmailAndPassword(auth, email, passInput.value);
+      errBox.style.display = "none";
+      passInput.value = "";
+    } catch (err) {
+      passInput.value = "";
+      passInput.focus();
+      errBox.textContent = "خطأ في البريد الإلكتروني أو كلمة المرور، يرجى المحاولة من جديد.";
+      errBox.style.display = "block";
+    }
+  });
+
+  window.renderAdminGrid = function() {
+    const grid = document.getElementById("adminGrid");
+    const search = (document.getElementById("adminSearch").value || "").trim().toLowerCase();
+    const cat = document.getElementById("adminCatFilter").value;
+
+    const filtered = allProducts.filter(p => {
+      const matchCat = cat === "الكل" || p.category === cat;
+      const matchSearch = !search || (p.name && p.name.toLowerCase().includes(search)) || (p.category && p.category.toLowerCase().includes(search));
+      return matchCat && matchSearch;
+    });
+
+    document.getElementById("productsCountPill").textContent = `عدد الموديلات: ${filtered.length}`;
+    grid.innerHTML = filtered.map(item => `
+      <div class="card">
+        <div class="card-img">
+          <span class="badge-cat">${item.category || ""}</span>
+          ${item.isSale ? `<span class="badge-sale">🔥 ${item.saleLabel || "تخفيض"}</span>` : ""}
+          <img src="${normalizeImageUrl(item.img) || 'https://via.placeholder.com/400x500?text=No+Image'}" alt="${item.name}" />
+        </div>
+        <div class="card-body">
+          <div>
+            <h3>${item.name}</h3>
+            <div class="card-price">${item.price} ${item.oldPrice ? `<small style="color:#9ca3af;text-decoration:line-through">${item.oldPrice}</small>` : ""}</div>
+            <div class="card-meta">
+              المقاسات: ${(item.sizes || []).join("، ") || "غير محدد"}<br>
+              الألوان: ${(item.colors || []).join("، ") || "غير محدد"}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-edit" onclick="openEditModal('${item.id}')">تعديل</button>
+            <button type="button" class="btn btn-del" onclick="deleteProduct('${item.id}')">حذف</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  };
+
+  window.openAddModal = function() {
+    document.getElementById("modalTitle").innerText = "إضافة موديل جديد";
+    document.getElementById("editProductId").value = "";
+    document.getElementById("pName").value = "";
+    document.getElementById("pPrice").value = "";
+    document.getElementById("pOldPrice").value = "";
+    document.getElementById("pCat").value = CATEGORIES[0];
+    document.getElementById("pIsSale").checked = false;
+    document.getElementById("pSaleLabel").value = "";
+    document.getElementById("pDetails").value = "";
+    document.getElementById("pSizes").value = "";
+    document.getElementById("pColors").value = "";
+    document.getElementById("pImg").value = "";
+    toggleAllGovs(true);
+    syncPresetButtons();
+    document.getElementById("adminModal").style.display = "flex";
+  };
+
+  window.openEditModal = function(id) {
+    const item = allProducts.find(p => p.id === id);
+    if (!item) return;
+    document.getElementById("modalTitle").innerText = "تعديل الموديل";
+    document.getElementById("editProductId").value = item.id;
+    document.getElementById("pName").value = item.name || "";
+    document.getElementById("pPrice").value = item.price || "";
+    document.getElementById("pOldPrice").value = item.oldPrice || "";
+    document.getElementById("pCat").value = CATEGORIES.includes(item.category) ? item.category : CATEGORIES[0];
+    document.getElementById("pIsSale").checked = Boolean(item.isSale);
+    document.getElementById("pSaleLabel").value = item.saleLabel || "";
+    document.getElementById("pDetails").value = item.details || "";
+    document.getElementById("pSizes").value = (item.sizes || []).join("، ");
+    document.getElementById("pColors").value = (item.colors || []).join("، ");
+    document.getElementById("pImg").value = item.img || "";
+    const pGovs = Array.isArray(item.governorates) ? item.governorates : [];
+    document.querySelectorAll('input[name="adminGov"]').forEach(cb => cb.checked = pGovs.length === 0 ? true : pGovs.includes(cb.value));
+    syncPresetButtons();
+    document.getElementById("adminModal").style.display = "flex";
+  };
+
+  document.getElementById("saveProductBtn").addEventListener("click", async () => {
+    const editId = document.getElementById("editProductId").value;
+    const name = document.getElementById("pName").value.trim();
+    const price = document.getElementById("pPrice").value.trim();
+    if (!name || !price) { alert("يرجى إدخال اسم الموديل والسعر"); return; }
+
+    const payload = {
+      name,
+      price,
+      oldPrice: document.getElementById("pOldPrice").value.trim(),
+      category: document.getElementById("pCat").value,
+      isSale: document.getElementById("pIsSale").checked,
+      saleLabel: document.getElementById("pSaleLabel").value.trim(),
+      details: document.getElementById("pDetails").value.trim(),
+      governorates: Array.from(document.querySelectorAll('input[name="adminGov"]:checked')).map(cb => cb.value),
+      sizes: document.getElementById("pSizes").value.split(/[,،]/).map(s => s.trim()).filter(Boolean),
+      colors: document.getElementById("pColors").value.split(/[,،]/).map(c => c.trim()).filter(Boolean),
+      img: normalizeImageUrl(document.getElementById("pImg").value.trim())
+    };
+
+    try {
+      if (editId) {
+        await updateDoc(doc(db, "products", editId), payload);
+      } else {
+        await addDoc(collection(db, "products"), { ...payload, createdAt: Date.now() });
+      }
+      closeAdminModal();
+    } catch (err) {
+      alert("تعذر الحفظ: " + (err.code || err.message));
+    }
+  });
+
+  window.deleteProduct = async (id) => {
+    if (confirm("هل أنتِ متأكدة من حذف هذا الموديل نهائياً؟")) {
+      await deleteDoc(doc(db, "products", id));
+    }
+  };
+
+  document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+</script>
+</body>
+</html>
